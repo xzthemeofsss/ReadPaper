@@ -226,8 +226,17 @@ function canSelfInstall(update: ResolvedUpdate): boolean {
  * quiet startup check, and schedules 6-hour periodic rechecks for long sessions.
  */
 export async function startUpdaterLifecycle(): Promise<void> {
-  // ReadPaper is a local source-built fork; never overwrite it with upstream Sip releases.
+  if (isWindowsDesktop()) return;
   await hydrateUpdaterPrefs();
+  void checkForUpdatesNow({ quiet: true });
+  if (!recheckTimer) {
+    recheckTimer = setInterval(() => {
+      const phase = updaterState().phase;
+      // Do not disturb an active download or an already-staged update.
+      if (phase === "downloading" || phase === "preparing" || phase === "ready" || phase === "scheduled") return;
+      void checkForUpdatesNow({ quiet: true });
+    }, UPDATER_RECHECK_INTERVAL_MS);
+  }
 }
 
 export function stopUpdaterLifecycle(): void {
@@ -245,16 +254,119 @@ export function stopUpdaterLifecycle(): void {
  */
 export async function checkForUpdatesNow(options?: { quiet?: boolean }): Promise<void> {
   const quiet = Boolean(options?.quiet);
-  if (quiet) return;
 
-  const msg = "ReadPaper 为本地源码编译版，请通过 git 同步上游后重新运行 install-local.sh 更新。";
-  updaterState.set({
-    ...INITIAL_SNAPSHOT,
-    phase: "up_to_date",
-    upToDateMessage: msg,
-    userInitiated: true,
-  });
-  notifySink(msg);
+  const windows = isWindowsDesktop();
+  if (windows && quiet) return;
+
+  // If a download or staged update is already active, keep it intact rather than colliding.
+  const cur = updaterState();
+  if (cur.phase === "downloading" || cur.phase === "preparing") {
+    if (!quiet) {
+      notifySink(cur.phase === "preparing" ? cur.progressText : "正在后台下载更新，请稍候…");
+    }
+    return;
+  }
+  if (cur.phase === "ready" || cur.phase === "scheduled") {
+    if (!quiet && cur.update) {
+      notifySink(`v${cur.update.version} 已下载就绪，可随时重启生效`);
+    }
+    return;
+  }
+
+  if (inFlightOp) {
+    return inFlightOp;
+  }
+
+  const run = (async () => {
+    await hydrateUpdaterPrefs();
+    const prevUpdate = updaterState().update;
+    if (!quiet) {
+      updaterState.set({
+        ...INITIAL_SNAPSHOT,
+        phase: "checking",
+        update: prevUpdate,
+        userInitiated: true,
+      });
+    }
+
+    try {
+      const loc = resolvedUiLocale();
+      const channel = resolveUpdateChannel(betaChannelEnabled());
+      const found = windows
+        ? resolveWindowsRelease(shellInfo().version || updaterRunningPkg()?.version || "", await sipApi.latestWindowsRelease())
+        : await resolveAvailableUpdate({
+        checkApp: async () => {
+          try {
+            return await checkForUpdate({ locale: loc, ...(channel ? { channel } : {}) });
+          } catch (err) {
+            // If the Beta channel has not published a prerelease tag yet, degrade gracefully to stable.
+            if (channel && isNotFoundError(err)) {
+              return checkForUpdate({ locale: loc });
+            }
+            throw err;
+          }
+        },
+        checkPkg: () => checkForPackage({ locale: loc }),
+      });
+
+      const checkedAt = Date.now();
+      lastUpdateCheckedAt.set(checkedAt);
+      persistPrefs();
+
+      if (!found) {
+        if (!quiet) {
+          const shell = updaterShellInfo();
+          updaterState.set({
+            ...INITIAL_SNAPSHOT,
+            phase: "up_to_date",
+            upToDateMessage: windows ? "当前已是最新正式版。" : shell.packages
+              ? channel
+                ? "当前已是最新版本（暂无新的 Beta 抢先体验版）。"
+                : "当前已是最新版本。"
+              : "本地开发模式下请使用安装版检查更新。",
+            userInitiated: true,
+          });
+        } else {
+          updaterState.set(INITIAL_SNAPSHOT);
+        }
+        return;
+      }
+
+      if (quiet && skippedUpdateKey() === updateVersionKey(found)) return;
+      if (shouldAutoDownload(found, autoDownloadUpdates(), skippedUpdateKey())) {
+        // 保持同一把锁，直接进入下载，避免短暂显示「跳过」和「下载」。
+        await transferUpdate(found, quiet);
+        return;
+      }
+
+      updaterState.set({
+        ...INITIAL_SNAPSHOT,
+        phase: "available",
+        update: found,
+        total: found.kind === "pkg" ? (found.size ?? null) : null,
+        userInitiated: !quiet,
+      });
+    } catch (err) {
+      if (!quiet) {
+        updaterState.set({
+          ...INITIAL_SNAPSHOT,
+          phase: "error",
+          update: null,
+          error: classifyUpdateError(err),
+          userInitiated: true,
+        });
+      }
+    }
+  })();
+
+  inFlightOp = run;
+  try {
+    await run;
+  } finally {
+    if (inFlightOp === run) {
+      inFlightOp = null;
+    }
+  }
 }
 
 /**

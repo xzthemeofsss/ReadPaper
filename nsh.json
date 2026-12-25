@@ -83,6 +83,15 @@
       }
     }
   },
+  "updater": {
+    "github": "xzthemeofsss/sip",
+    "publicKey": "IfAEWEtYyyvz/VQ3ztKF1wNjrmoUhjxkOLemJNQC/HQ=",
+    "packages": {
+      "roots": [
+        "gf0cmPgYB2u4TXrfqhLrN5kPyeMg+nKUUQSY/nSlZL8="
+      ]
+    }
+  },
   "dependencies": {
     "nsh-icon-lucide": "^0.2.4",
     "sip-native": {
