@@ -116,7 +116,7 @@ jobs:
     name: Build & publish macOS release
     needs: sync
     if: needs.sync.outputs.should_release == 'true'
-    runs-on: macos-15
+    runs-on: macos-latest
     timeout-minutes: 45
     env:
       NSH_VERSION: v0.10.1
