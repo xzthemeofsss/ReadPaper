@@ -71,7 +71,7 @@ pub fn take_pending_open() -> Option<Value> {
 fn open_in_sip(target: Value) {
     announce_clip(target);
     #[cfg(all(target_os = "macos", not(test)))]
-    let _ = std::process::Command::new("open").args(["-b", "ai.qiaomu.sip"]).spawn();
+    let _ = std::process::Command::new("open").args(["-b", "com.xzthemeofsss.readpaper"]).spawn();
 }
 
 pub(crate) fn open_saved_clip(state: &SipState, article_id: &str) -> Result<Value> {
@@ -1089,7 +1089,7 @@ pub async fn ingest_clipped_document(state: &Arc<SipState>, payload: &Value) -> 
         #[cfg(all(target_os = "macos", not(test)))]
         if open_in_sip {
             let _ = std::process::Command::new("open")
-                .args(["-b", "ai.qiaomu.sip"])
+                .args(["-b", "com.xzthemeofsss.readpaper"])
                 .spawn();
         }
         return Ok(json!({
@@ -1259,7 +1259,7 @@ pub async fn ingest_clipped_document(state: &Arc<SipState>, payload: &Value) -> 
     #[cfg(all(target_os = "macos", not(test)))]
     if open_in_sip {
         let _ = std::process::Command::new("open")
-            .args(["-b", "ai.qiaomu.sip"])
+            .args(["-b", "com.xzthemeofsss.readpaper"])
             .spawn();
     }
 

@@ -1,10 +1,10 @@
 {
   "brand": {
-    "name": "细品",
-    "windowTitle": "Sip · 细品"
+    "name": "ReadPaper",
+    "windowTitle": "ReadPaper"
   },
   "whatsNew": {
-    "heading": "Sip 已更新",
+    "heading": "ReadPaper 已更新",
     "patch": "增量包",
     "dismiss": "关闭更新说明",
     "escape": "关闭 (Esc)",
@@ -224,7 +224,7 @@
     "clipsAndImports": "剪藏与导入",
     "globalSearch": "全局搜索",
     "discover": "探索发现",
-    "forYou": "今日细品",
+    "forYou": "今日速览",
     "assistant": "学习助理",
     "walk": "随机漫步",
     "featured": "精选栏目",
@@ -469,11 +469,11 @@
     "episodeFallback": "单集"
   },
   "foryou": {
-    "title": "今日细品",
+    "title": "今日速览",
     "dailyBriefing": "每日简报",
     "moreRecommendations": "更多推荐",
     "readingMemory": "阅读记忆",
-    "backToForYou": "返回今日细品",
+    "backToForYou": "返回今日速览",
     "prevArticle": "上一篇",
     "nextArticle": "下一篇",
     "mustRead": "必精读",
@@ -630,7 +630,7 @@
     "groupAppearance": "外观",
     "groupLanguage": "界面语言",
     "navInbox": "精选栏目",
-    "navForYou": "今日细品",
+    "navForYou": "今日速览",
     "navWalk": "随机漫步",
     "navMedia": "全部音视频",
     "navStats": "学习统计",
@@ -794,14 +794,14 @@
     "replace": "换一篇",
     "replacing": "换篇中…",
     "replaceTooltip": "不感兴趣 · 换一篇并减少此类推荐",
-    "readDone": "✓ 已细品",
+    "readDone": "✓ 已读",
     "markRead": "已读",
-    "startReading": "开始细品",
+    "startReading": "开始阅读",
     "issueLead": "第 %{n} 期 · 头条导读",
     "issueNo": "第 %{n} 期",
     "minutesRead": "%{n} 分钟细读",
     "pickedForYou": "为你挑选",
-    "building": "正在按你的阅读画像编排今日细品…",
+    "building": "正在按你的阅读画像编排今日速览…",
     "buildingHint": "正在筛选精编，自动过滤短讯与更新日志",
     "emptyTitle": "今日暂无新内容",
     "emptyHint": "刷新订阅或去探索发现添加来源",
@@ -818,7 +818,7 @@
     "approxMinutes": "约 %{n} 分钟",
     "remainingCount": "剩余 %{n} 篇",
     "hotNewsCount": "%{n} 条快讯",
-    "allDoneTitle": "今日细品已全部阅毕",
+    "allDoneTitle": "今日速览已全部阅毕",
     "allDoneHint": "剩下的时间属于你。明天会自动为你备好下一期。"
   },
   "highlights": {

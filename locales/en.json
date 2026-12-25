@@ -1,10 +1,10 @@
 {
   "brand": {
-    "name": "Sip",
-    "windowTitle": "Sip"
+    "name": "ReadPaper",
+    "windowTitle": "ReadPaper"
   },
   "whatsNew": {
-    "heading": "Sip updated",
+    "heading": "ReadPaper updated",
     "patch": "Update",
     "dismiss": "Close release notes",
     "escape": "Close (Esc)",

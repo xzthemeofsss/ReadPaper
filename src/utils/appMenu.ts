@@ -25,7 +25,7 @@ import { resolvedUiLocale, type ResolvedUiLocale } from "./i18n";
 function menuCopy(locale: ResolvedUiLocale) {
   if (locale === "en") {
     return {
-      about: "About Sip",
+      about: "About ReadPaper",
       checkUpdates: "Check for Updates…",
       checkingUpdates: "Checking for Updates…",
       downloading: "Downloading Update…",
@@ -43,7 +43,7 @@ function menuCopy(locale: ResolvedUiLocale) {
   }
   if (locale === "zh-TW") {
     return {
-      about: "關於 Sip · 細品",
+      about: "關於 ReadPaper",
       checkUpdates: "檢查更新…",
       checkingUpdates: "正在檢查更新…",
       downloading: "正在下載更新…",
@@ -61,7 +61,7 @@ function menuCopy(locale: ResolvedUiLocale) {
   }
   if (locale === "ja") {
     return {
-      about: "Sip について",
+      about: "ReadPaper について",
       checkUpdates: "アップデートを確認…",
       checkingUpdates: "アップデートを確認中…",
       downloading: "アップデートをダウンロード中…",
@@ -78,7 +78,7 @@ function menuCopy(locale: ResolvedUiLocale) {
     };
   }
   return {
-    about: "关于 Sip · 细品",
+    about: "关于 ReadPaper",
     checkUpdates: "检查更新…",
     checkingUpdates: "正在检查更新…",
     downloading: "正在下载更新…",

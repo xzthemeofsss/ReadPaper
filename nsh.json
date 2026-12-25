@@ -1,11 +1,11 @@
 {
-  "name": "Sip",
-  "id": "ai.qiaomu.sip",
+  "name": "ReadPaper",
+  "id": "com.xzthemeofsss.readpaper",
   "icon": "assets/app-icon.png",
   "version": "0.5.5",
   "build": 36,
   "window": {
-    "title": "Sip · 细品",
+    "title": "ReadPaper",
     "defaultSize": {
       "width": 1380,
       "height": 860
@@ -81,18 +81,6 @@
         "sip-dot": "#F59E56",
         "sip-companion": "#12151A"
       }
-    }
-  },
-  "updater": {
-    "github": "joeseesun/sip",
-    "publicKey": "fYkd6jSYWSSATKf9swnoylGkVEO5biDGcZ4E6SjXcR0=",
-    "channels": {
-      "beta": "https://github.com/joeseesun/sip/releases/download/beta/latest.json"
-    },
-    "packages": {
-      "roots": [
-        "1RGc1XfL+tH1GG5Wqf03uKZMzCtGL5Z7Dh23WtpbfRo="
-      ]
     }
   },
   "dependencies": {

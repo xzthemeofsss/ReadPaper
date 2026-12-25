@@ -16,10 +16,10 @@ from release_api import require
 USAGE = "NSMicrophoneUsageDescription"
 AUDIO_INPUT = "com.apple.security.device.audio-input"
 DESCRIPTIONS = {
-    "zh-CN": "Sip 使用麦克风将你说的话转成助理对话草稿，也用于录制跟读练习。",
-    "zh-TW": "Sip 使用麥克風將你說的話轉成助理對話草稿，也用於錄製跟讀練習。",
-    "en": "Sip uses the microphone to turn your speech into a draft message for the assistant and record pronunciation practice.",
-    "ja": "Sip は、アシスタントへのメッセージを音声で下書きしたり、音読練習を録音したりするためにマイクを使用します。",
+    "zh-CN": "ReadPaper 使用麦克风将你说的话转成助理对话草稿，也用于录制跟读练习。",
+    "zh-TW": "ReadPaper 使用麥克風將你說的話轉成助理對話草稿，也用於錄製跟讀練習。",
+    "en": "ReadPaper uses the microphone to turn your speech into a draft message for the assistant and record pronunciation practice.",
+    "ja": "ReadPaper は、アシスタントへのメッセージを音声で下書きしたり、音読練習を録音したりするためにマイクを使用します。",
 }
 
 

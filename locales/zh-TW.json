@@ -1,10 +1,10 @@
 {
   "brand": {
-    "name": "細品",
-    "windowTitle": "Sip · 細品"
+    "name": "ReadPaper",
+    "windowTitle": "ReadPaper"
   },
   "whatsNew": {
-    "heading": "Sip 已更新",
+    "heading": "ReadPaper 已更新",
     "patch": "增量套件",
     "dismiss": "關閉更新說明",
     "escape": "關閉 (Esc)",

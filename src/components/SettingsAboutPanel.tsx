@@ -571,7 +571,7 @@ export function SettingsAboutSection() {
           <View class="flex-1 gap-1">
             <View class="flex-row items-center gap-2">
               <Text class="text-[20px] font-semibold text-foreground">
-                Sip · 细品
+                ReadPaper
               </Text>
               <View
                 testID="about-version-whats-new-btn"

@@ -30,7 +30,7 @@ mount(() => (
     ref={(window) => { mainWindow = window; }}
     closeOnPress={!isMac}
     onClosePress={() => { if (isMac) mainWindow?.hide(); }}
-    title="Sip · 细品"
+    title="ReadPaper"
     defaultSize={{ width: 1380, height: 860 }}
     minSize={{ width: 980, height: 640 }}
     titleBar={os === "windows" ? { style: "default" } : { style: "hidden", height: 36 }}

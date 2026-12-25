@@ -33,16 +33,17 @@ done
 source "$ROOT_DIR/scripts/release-macos.sh"
 sip_use_macos_rust
 python3 -B scripts/check-build-cache.py seed
+APP_NAME="$(python3 -c 'import json; print(json.load(open("nsh.json"))["name"])')"
 echo "▶ 清理可能陈旧的本地 runner 缓存与旧产物..."
 rm -f target/runner/nsh-app-*-macos-app
 rm -f .nsh/rust-describe/.built/*macos-app*profile-runner*.json
-rm -rf .nsh/out/Sip.app
+rm -rf ".nsh/out/${APP_NAME}.app"
 
 echo "▶ 执行 Release 打包（nsh package --target macos）..."
 nsh package --target macos
 
-APP_BUNDLE="$ROOT_DIR/.nsh/out/Sip.app"
-PACKAGED_BIN="$APP_BUNDLE/Contents/MacOS/Sip"
+APP_BUNDLE="$ROOT_DIR/.nsh/out/${APP_NAME}.app"
+PACKAGED_BIN="$APP_BUNDLE/Contents/MacOS/${APP_NAME}"
 if [[ ! -x "$PACKAGED_BIN" ]]; then
   echo "❌ 缺少打包产物：$PACKAGED_BIN" >&2
   exit 1
@@ -105,30 +106,31 @@ python3 -B scripts/macos_sign.py sign "$APP_BUNDLE" --identity "${SIP_LOCAL_SIGN
 SIGNED_SHA="$(shasum -a 256 "$PACKAGED_BIN" | awk '{print $1}')"
 CLI_SHA="$(shasum -a 256 "$PACKAGED_CLI" | awk '{print $1}')"
 
-echo "▶ 本机签名已验证，退出 Sip 并覆盖安装到 /Applications/Sip.app..."
-osascript -e 'quit app "Sip"' 2>/dev/null || true
+echo "▶ 本机签名已验证，退出 ${APP_NAME} 并覆盖安装到 /Applications/${APP_NAME}.app..."
+osascript -e "quit app \"${APP_NAME}\"" 2>/dev/null || true
 sleep 1
-rm -rf /Applications/Sip.app
-ditto "$APP_BUNDLE" /Applications/Sip.app
-python3 -B scripts/macos_sign.py verify /Applications/Sip.app
+rm -rf "/Applications/${APP_NAME}.app"
+ditto "$APP_BUNDLE" "/Applications/${APP_NAME}.app"
+python3 -B scripts/macos_sign.py verify "/Applications/${APP_NAME}.app"
 
-INSTALLED_BIN="/Applications/Sip.app/Contents/MacOS/Sip"
+INSTALLED_BIN="/Applications/${APP_NAME}.app/Contents/MacOS/${APP_NAME}"
 INSTALLED_SHA="$(shasum -a 256 "$INSTALLED_BIN" | awk '{print $1}')"
 if [[ "$INSTALLED_SHA" != "$SIGNED_SHA" ]]; then
-  echo "❌ 安装校验失败：/Applications/Sip.app 二进制 SHA-256 与打包产物不一致！" >&2
+  echo "❌ 安装校验失败：/Applications/${APP_NAME}.app 二进制 SHA-256 与打包产物不一致！" >&2
   exit 1
 fi
-INSTALLED_CLI="/Applications/Sip.app/Contents/MacOS/sip-cli"
+INSTALLED_CLI="/Applications/${APP_NAME}.app/Contents/MacOS/sip-cli"
 INSTALLED_CLI_SHA="$(shasum -a 256 "$INSTALLED_CLI" | awk '{print $1}')"
 if [[ "$INSTALLED_CLI_SHA" != "$CLI_SHA" ]]; then
-  echo "❌ 安装校验失败：/Applications/Sip.app/Contents/MacOS/sip-cli SHA-256 与构建产物不一致！" >&2
+  echo "❌ 安装校验失败：/Applications/${APP_NAME}.app/Contents/MacOS/sip-cli SHA-256 与构建产物不一致！" >&2
   exit 1
 fi
 
 mkdir -p "$HOME/.local/bin"
 ln -sf "$INSTALLED_CLI" "$HOME/.local/bin/sip"
+ln -sf "$INSTALLED_CLI" "$HOME/.local/bin/readpaper"
 
-/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f /Applications/Sip.app
-open /Applications/Sip.app
-echo "✓ 已安装并启动最新 /Applications/Sip.app（SHA-256: ${INSTALLED_SHA}）"
-echo "✓ 已安装 sip CLI：$(readlink "$HOME/.local/bin/sip") -> $HOME/.local/bin/sip（SHA-256: ${INSTALLED_CLI_SHA}）"
+/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "/Applications/${APP_NAME}.app"
+open "/Applications/${APP_NAME}.app"
+echo "✓ 已安装并启动最新 /Applications/${APP_NAME}.app（SHA-256: ${INSTALLED_SHA}）"
+echo "✓ 已安装 CLI：$(readlink "$HOME/.local/bin/readpaper") -> $HOME/.local/bin/readpaper / sip（SHA-256: ${INSTALLED_CLI_SHA}）"
