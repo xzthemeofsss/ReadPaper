@@ -30,10 +30,6 @@ jobs:
     outputs:
       should_release: ${{ steps.plan.outputs.should_release }}
       tag: ${{ steps.plan.outputs.tag }}
-      version: ${{ steps.plan.outputs.version }}
-      build: ${{ steps.plan.outputs.build }}
-      app_id: ${{ steps.plan.outputs.app_id }}
-      app_name: ${{ steps.plan.outputs.app_name }}
       commit_sha: ${{ steps.plan.outputs.commit_sha }}
     steps:
       - name: Checkout custom branch
@@ -52,7 +48,6 @@ jobs:
           git remote add upstream https://github.com/joeseesun/sip.git || git remote set-url upstream https://github.com/joeseesun/sip.git
           git fetch upstream main --tags
 
-          # Best-effort mirror upstream/main to origin/main (may fail if upstream touched .github/workflows without workflow token scope).
           git push origin refs/remotes/upstream/main:refs/heads/main || echo "::warning::Skipped pushing origin/main (likely workflow-file permission restriction)"
 
           if git merge-base --is-ancestor upstream/main HEAD; then
@@ -84,8 +79,6 @@ jobs:
           cfg = json.load(open("nsh.json"))
           print(f"VERSION={shlex.quote(str(cfg['version']))}")
           print(f"BUILD={shlex.quote(str(cfg['build']))}")
-          print(f"APP_ID={shlex.quote(str(cfg['id']))}")
-          print(f"APP_NAME={shlex.quote(str(cfg['name']))}")
           PY
           )"
           TAG="v${VERSION}-b${BUILD}"
@@ -103,10 +96,6 @@ jobs:
           {
             echo "should_release=${SHOULD_RELEASE}"
             echo "tag=${TAG}"
-            echo "version=${VERSION}"
-            echo "build=${BUILD}"
-            echo "app_id=${APP_ID}"
-            echo "app_name=${APP_NAME}"
             echo "commit_sha=${COMMIT_SHA}"
           } >> "$GITHUB_OUTPUT"
 
@@ -116,7 +105,7 @@ jobs:
     name: Build & publish macOS release
     needs: sync
     if: needs.sync.outputs.should_release == 'true'
-    runs-on: macos-latest
+    runs-on: macos-14
     timeout-minutes: 45
     env:
       NSH_VERSION: v0.10.1
@@ -155,120 +144,25 @@ jobs:
           restore-keys: |
             readpaper-macos-arm64-
 
-      - name: Prepare assets and check
-        run: |
-          bash scripts/prepare.sh
-          nsh check
-
-      - name: Package, sign, and archive ReadPaper.app (arm64)
+      - name: Build, sign, and publish release
         env:
-          APP_NAME: ${{ needs.sync.outputs.app_name }}
-          VERSION: ${{ needs.sync.outputs.version }}
-          BUILD: ${{ needs.sync.outputs.build }}
-        run: |
-          set -euo pipefail
-          source scripts/release-macos.sh
-          sip_use_macos_rust
-
-          mkdir -p .nsh/out-arm64 release-out
-          nsh package --target macos --arch arm64 -o .nsh/out-arm64 --app-version "${VERSION}" --build "${BUILD}"
-
-          APP_BUNDLE=".nsh/out-arm64/${APP_NAME}.app"
-          test -x "${APP_BUNDLE}/Contents/MacOS/${APP_NAME}"
-
-          cargo build --release --manifest-path ext/sip-cli/Cargo.toml --target aarch64-apple-darwin --target-dir ext/sip-cli/target
-          cp -f ext/sip-cli/target/aarch64-apple-darwin/release/sip-cli "${APP_BUNDLE}/Contents/MacOS/sip-cli"
-          chmod +x "${APP_BUNDLE}/Contents/MacOS/sip-cli"
-
-          strip "${APP_BUNDLE}/Contents/MacOS/sip-cli"
-          strip -x "${APP_BUNDLE}/Contents/MacOS/${APP_NAME}"
-          python3 -B scripts/macos_sign.py sign "${APP_BUNDLE}" --identity ""
-          python3 -B scripts/macos_sign.py verify "${APP_BUNDLE}"
-
-          ARCHIVE="release-out/${APP_NAME}-${VERSION}-macos-aarch64.tar.gz"
-          COPYFILE_DISABLE=1 tar -czf "${ARCHIVE}" -C .nsh/out-arm64 "${APP_NAME}.app"
-          ls -lh "${ARCHIVE}"
-
-      - name: Build OTA package and signed update manifest
-        env:
-          APP_NAME: ${{ needs.sync.outputs.app_name }}
-          APP_ID: ${{ needs.sync.outputs.app_id }}
-          VERSION: ${{ needs.sync.outputs.version }}
-          BUILD: ${{ needs.sync.outputs.build }}
-          TAG: ${{ needs.sync.outputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+          READPAPER_KEY_DIR: ${{ runner.temp }}/readpaper-keys
           UPDATER_SECRET_B64: ${{ secrets.READPAPER_UPDATER_SECRET_B64 }}
           RELEASE_SECRET_B64: ${{ secrets.READPAPER_RELEASE_SECRET_B64 }}
           RELEASE_CERT_B64: ${{ secrets.READPAPER_RELEASE_CERT_B64 }}
         run: |
           set -euo pipefail
-          KEY_DIR="${RUNNER_TEMP}/readpaper-keys"
-          mkdir -p "${KEY_DIR}"
-          chmod 700 "${KEY_DIR}"
-          printf '%s' "${UPDATER_SECRET_B64}" | base64 -d > "${KEY_DIR}/updater.secret"
-          printf '%s' "${RELEASE_SECRET_B64}" | base64 -d > "${KEY_DIR}/release.secret"
-          printf '%s' "${RELEASE_CERT_B64}" | base64 -d > "${KEY_DIR}/release.cert"
-          chmod 600 "${KEY_DIR}"/*
+          mkdir -p "${READPAPER_KEY_DIR}"
+          chmod 700 "${READPAPER_KEY_DIR}"
+          printf '%s' "${UPDATER_SECRET_B64}" | base64 -d > "${READPAPER_KEY_DIR}/updater.secret"
+          printf '%s' "${RELEASE_SECRET_B64}" | base64 -d > "${READPAPER_KEY_DIR}/release.secret"
+          printf '%s' "${RELEASE_CERT_B64}" | base64 -d > "${READPAPER_KEY_DIR}/release.cert"
+          chmod 600 "${READPAPER_KEY_DIR}"/*
 
-          PKG_FILE="release-out/${APP_ID}-${BUILD}.nshpkg"
-          nsh publish \
-            --key "${KEY_DIR}/release.secret" \
-            --cert "${KEY_DIR}/release.cert" \
-            --app-version "${VERSION}" \
-            --build "${BUILD}" \
-            --source-map none \
-            -o "${PKG_FILE}"
-
-          cat > release-notes.md <<EOF
-          ReadPaper v${VERSION} (build ${BUILD}) — synced from upstream joeseesun/sip.
-
-          Recent commits:
-          $(git log -n 8 --pretty=format:'- %s (%h)')
-          EOF
-
-          nsh update-manifest \
-            "release-out/${APP_NAME}-${VERSION}-macos-aarch64.tar.gz" \
-            --package "${PKG_FILE}" \
-            --key "${KEY_DIR}/updater.secret" \
-            --base-url "https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}" \
-            --notes release-notes.md \
-            -o release-out
-
-          test -s release-out/latest.json
-          test -s release-out/latest.json.sig
-          cat release-out/latest.json
+          nsh check
+          bash scripts/release-readpaper.sh
 
       - name: Cleanup signing keys
         if: always()
         run: rm -rf "${RUNNER_TEMP}/readpaper-keys"
-
-      - name: Publish GitHub Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ needs.sync.outputs.tag }}
-          VERSION: ${{ needs.sync.outputs.version }}
-          BUILD: ${{ needs.sync.outputs.build }}
-          APP_NAME: ${{ needs.sync.outputs.app_name }}
-          APP_ID: ${{ needs.sync.outputs.app_id }}
-        run: |
-          set -euo pipefail
-          ASSETS=(
-            "release-out/${APP_NAME}-${VERSION}-macos-aarch64.tar.gz"
-            "release-out/${APP_ID}-${BUILD}.nshpkg"
-            "release-out/latest.json"
-            "release-out/latest.json.sig"
-          )
-          if [[ -f release-out/notes.md ]]; then
-            ASSETS+=("release-out/notes.md")
-          fi
-
-          if gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
-            gh release upload "${TAG}" "${ASSETS[@]}" --clobber --repo "${GITHUB_REPOSITORY}"
-            gh release edit "${TAG}" --latest --notes-file release-notes.md --repo "${GITHUB_REPOSITORY}"
-          else
-            gh release create "${TAG}" "${ASSETS[@]}" \
-              --repo "${GITHUB_REPOSITORY}" \
-              --target "${{ needs.sync.outputs.commit_sha }}" \
-              --title "${APP_NAME} v${VERSION} (build ${BUILD})" \
-              --notes-file release-notes.md \
-              --latest
-          fi
