@@ -6,7 +6,7 @@
  */
 import type { AppUpdate, PackageUpdate } from "nsh/updater";
 
-export const SIP_RELEASES_URL = "https://github.com/xzthemeofsss/sip/releases/latest";
+export const SIP_RELEASES_URL = "https://github.com/xzthemeofsss/ReadPaper/releases/latest";
 export const BETA_UPDATE_CHANNEL = "beta";
 
 /** Semver prerelease versions carry a hyphen suffix (e.g. `0.4.1-beta.1`). */

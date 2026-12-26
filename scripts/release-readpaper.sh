@@ -10,7 +10,7 @@ export PATH="$HOME/.local/bin:$PATH"
 export RUSTUP_TOOLCHAIN="${RUSTUP_TOOLCHAIN:-1.99.1}"
 
 KEY_DIR="${READPAPER_KEY_DIR:-$HOME/.config/readpaper-keys}"
-REPO="${GITHUB_REPOSITORY:-xzthemeofsss/sip}"
+REPO="${GITHUB_REPOSITORY:-xzthemeofsss/ReadPaper}"
 INSTALL_LOCAL="${READPAPER_INSTALL_LOCAL:-0}"
 
 for req in updater.secret release.secret release.cert; do
